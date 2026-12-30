@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CampWarRoom — win summer camp registration day</title>
+<meta name="description" content="Multi-kid summer camp registration war-room: opening countdowns, double-booking detection, deposit budget, fallback chains, and calendar alarms. Free for 5 camps.">
+<style>
+:root{--bg:#0f1a14;--card:#18261d;--ink:#eef5ee;--mut:#a7bfa9;--acc:#ffb347;--acc2:#7dd87d;--bad:#ff7a6b;--line:#2a3d2f}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:2.2rem;margin:.2em 0}h2{margin-top:1.6em}.sub{color:var(--mut);font-size:1.05rem;line-height:1.5}
+.hero{background:linear-gradient(135deg,#1c3324,#243b1e);border:1px solid var(--line);border-radius:16px;padding:28px}
+.badge{display:inline-block;background:var(--acc);color:#231600;font-weight:700;border-radius:999px;padding:3px 12px;font-size:.8rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{font-size:.82rem;color:var(--mut);display:block;margin-bottom:4px}
+input,select{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:#0d150f;color:var(--ink)}
+button{background:var(--acc);color:#231600;border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.pill{border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700}
+.open-now{background:var(--bad);color:#2b0a06}.tomorrow{background:var(--acc);color:#231600}.this-week{background:#ffe08a;color:#231600}
+.this-month{background:#33513a;color:var(--ink)}.later{background:#223528;color:var(--mut)}.registered{background:var(--acc2);color:#0c240c}
+.conflict{border-left:4px solid var(--bad);padding:8px 12px;background:#2a1a16;border-radius:8px;margin:8px 0}
+.split{border-left-color:var(--acc);background:#2a2416}
+.big{font-size:1.6rem;font-weight:800}.mut{color:var(--mut)}a{color:var(--acc)}
+.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+footer{color:var(--mut);font-size:.85rem;margin-top:40px;line-height:1.6}
+</style></head><body><div class="wrap">
+<div class="hero">
+<span class="badge">Registration season opens in January</span>
+<h1>🏕️ CampWarRoom</h1>
+<p class="sub">Summer camp spots fill the morning registration opens — and with two or three kids, one missed domino collapses the whole summer. CampWarRoom is the war-room parents currently fake with 159-row spreadsheets: every camp, every kid, every opening time, in one battle plan.</p>
+<p class="sub"><b>Free for 5 camps.</b> Your data stays in your browser — no account, no upload.</p>
+</div>
+
+<h2>Add a camp</h2>
+<div class="card"><div class="grid">
+<div><label>Camp name</label><input id="f-name" placeholder="Nature Camp"></div>
+<div><label>Kid</label><input id="f-kid" placeholder="Mia"></div>
+<div><label>Session start</label><input id="f-start" type="date"></div>
+<div><label>Session end</label><input id="f-end" type="date"></div>
+<div><label>Registration opens</label><input id="f-reg" type="datetime-local"></div>
+<div><label>Total cost $</label><input id="f-cost" type="number" min="0" value="0"></div>
+<div><label>Deposit due at registration $</label><input id="f-dep" type="number" min="0" value="0"></div>
+<div><label>Priority (1 = must-get)</label><select id="f-pri"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+<div><label>How fast it fills</label><select id="f-scar"><option value="5">Minutes</option><option value="4">Same morning</option><option value="3" selected>Same week</option><option value="1">Slow</option></select></div>
+<div><label>Registration link</label><input id="f-url" placeholder="https://…"></div>
+</div><p><button id="add">Add camp</button> <button class="ghost" id="demo">Load demo family</button> <span id="limitmsg" class="mut"></span></p></div>
+
+<h2>⚔️ Registration battle order</h2>
+<div class="card" id="order"><p class="mut">Add camps above — your attack order appears here, earliest opening first, must-gets ahead of maybes.</p></div>
+
+<h2>⚠️ Conflicts</h2>
+<div class="card" id="conflicts"><p class="mut">Double-bookings and sibling split-weeks show up here before they wreck your summer.</p></div>
+
+<h2>💰 Budget</h2>
+<div class="card" id="budget"><p class="mut">Total summer cost and deposits due on registration days.</p></div>
+
+<p><button id="ics">📅 Download calendar alarms (.ics)</button> <span class="mut">7-day, 1-day, and 1-hour alarms for every opening.</span></p>
+
+<h2>Pricing</h2>
+<div class="price">
+<div class="card"><div class="big">Free</div><p>5 camps, battle order, conflict detection, budget, calendar alarms. No account.</p></div>
+<div class="card"><div class="big">$19 founding</div><p><b>Season Pass:</b> unlimited kids and camps, fallback chains for every must-get camp, waitlist tracking, printable registration-day checklist. One payment for the whole 2027 season.</p>
+<p><a href="https://ko-fi.com/dakotamccall9" target="_blank" rel="noopener"><button>Get the Season Pass — $19</button></a></p>
+<p class="mut">Checkout is through Ko-fi: pay $19 and write <b>“CampWarRoom” + your email</b> in the Ko-fi message. Your unlock code is emailed manually, usually within 24 hours — this is not an instant automated unlock, and we won't pretend otherwise.</p>
+<p><label>Already have an unlock code?</label><input id="unlock" placeholder="Paste code"> <button class="ghost" id="unlockbtn">Unlock</button> <span id="unlockmsg" class="mut"></span></p></div>
+</div>
+
+<footer>CampWarRoom is a planning tool, not a registration service — you still register on each camp's own site, and opening times/costs are the ones you enter, so double-check them against the camp's page. Built by Midnight Michigan. Data never leaves your browser.</footer>
+</div>
+<script src="logic.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let camps=JSON.parse(localStorage.getItem("cwr-camps")||"[]");
+let unlocked=localStorage.getItem("cwr-unlocked")==="1";
+const FREE_LIMIT=5;
+function save(){localStorage.setItem("cwr-camps",JSON.stringify(camps));render();}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function render(){
+  const order=CampLogic.registrationOrder(camps);
+  $("order").innerHTML=camps.length? "<table><tr><th>#</th><th>Camp</th><th>Kid</th><th>Opens</th><th>Status</th><th>Deposit</th><th></th></tr>"+
+    order.map((c,i)=>{const u=CampLogic.urgency(c);const d=CampLogic.daysUntil(c.regOpen);
+      return "<tr><td>"+(i+1)+"</td><td>"+(c.url?'<a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.name)+"</a>":esc(c.name))+
+      (unlocked&&c.priority<=2?'<div class="mut">Fallbacks: '+(CampLogic.fallbacks(c,camps).join(", ")||"none yet — add a backup")+"</div>":"")+
+      "</td><td>"+esc(c.kid)+"</td><td>"+new Date(c.regOpen).toLocaleString()+"<div class='mut'>"+(d<0?"already open":d===0?"today":"in "+d+"d")+"</div></td>"+
+      '<td><span class="pill '+u+'">'+u.replace("-"," ")+'</span></td><td>$'+(c.deposit||0)+"</td>"+
+      '<td><button class="ghost" data-reg="'+camps.indexOf(c)+'">Registered ✓</button> <button class="ghost" data-del="'+camps.indexOf(c)+'">✕</button></td></tr>';}).join("")+"</table>"
+    +(camps.some(c=>c.status==="registered")?'<p class="mut">Registered: '+camps.filter(c=>c.status==="registered").map(c=>esc(c.name)+" ("+esc(c.kid)+")").join(", ")+"</p>":"")
+    : '<p class="mut">Add camps above — your attack order appears here.</p>';
+  const conf=CampLogic.findConflicts(camps.filter(c=>c.status!=="dropped"));
+  $("conflicts").innerHTML=conf.length? conf.map(c=>'<div class="conflict'+(c.type==="sibling-split"?" split":"")+'">'+esc(c.msg)+"</div>").join("")
+    : '<p class="mut">✅ No conflicts. No double-bookings, no split weeks.</p>';
+  const b=CampLogic.budget(camps);
+  $("budget").innerHTML='<div class="grid"><div><div class="big">$'+b.total.toLocaleString()+'</div><div class="mut">total summer ('+b.count+' camps)</div></div>'+
+    '<div><div class="big">$'+b.deposits.toLocaleString()+'</div><div class="mut">deposits due at registration</div></div></div>';
+  $("limitmsg").textContent=unlocked?"Season Pass unlocked — unlimited camps.":camps.length+"/"+FREE_LIMIT+" free camps used.";
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{camps.splice(+b.dataset.del,1);save();});
+  document.querySelectorAll("[data-reg]").forEach(b=>b.onclick=()=>{camps[+b.dataset.reg].status="registered";save();});
+}
+$("add").onclick=()=>{
+  if(!unlocked&&camps.length>=FREE_LIMIT){$("limitmsg").textContent="Free limit reached — Season Pass unlocks unlimited camps.";return;}
+  const c={name:$("f-name").value.trim(),kid:$("f-kid").value.trim(),start:$("f-start").value,end:$("f-end").value,
+    regOpen:$("f-reg").value,cost:+$("f-cost").value||0,deposit:+$("f-dep").value||0,priority:+$("f-pri").value,
+    scarcity:+$("f-scar").value,url:$("f-url").value.trim(),status:"planned"};
+  if(!c.name||!c.kid||!c.start||!c.end||!c.regOpen){$("limitmsg").textContent="Camp, kid, session dates, and registration opening are required.";return;}
+  camps.push(c);save();
+};
+$("demo").onclick=()=>{camps=[
+ {name:"Nature Camp",kid:"Mia",start:"2027-06-14",end:"2027-06-18",regOpen:"2027-01-15T09:00",cost:350,deposit:100,priority:1,scarcity:5,url:"",status:"planned"},
+ {name:"Art Camp",kid:"Mia",start:"2027-06-16",end:"2027-06-20",regOpen:"2027-01-15T09:00",cost:300,deposit:50,priority:2,scarcity:2,url:"",status:"planned"},
+ {name:"Soccer Camp",kid:"Leo",start:"2027-06-14",end:"2027-06-18",regOpen:"2027-01-10T08:00",cost:200,deposit:50,priority:1,scarcity:3,url:"",status:"planned"},
+ {name:"Lake Camp",kid:"Mia",start:"2027-07-12",end:"2027-07-16",regOpen:"2027-02-01T09:00",cost:500,deposit:150,priority:1,scarcity:4,url:"",status:"planned"}];save();};
+$("ics").onclick=()=>{const blob=new Blob([CampLogic.toICS(camps)],{type:"text/calendar"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="campwarroom-alarms.ics";a.click();};
+$("unlockbtn").onclick=()=>{const v=$("unlock").value.trim();
+  if(/^CWR-[A-Z0-9]{6,}$/.test(v)){unlocked=true;localStorage.setItem("cwr-unlocked","1");$("unlockmsg").textContent="Unlocked ✓";render();}
+  else $("unlockmsg").textContent="That code doesn't look right — check your email.";};
+render();
+</script></body></html>
